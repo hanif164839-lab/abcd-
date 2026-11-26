@@ -1,0 +1,247 @@
+<?php
+session_start();
+require_once 'config.php';
+$status = getSystemStatus();
+// বট প্রতিরোধের জন্য সিকিউরিটি টোকেন তৈরি
+$_SESSION['claim_token'] = bin2hex(random_bytes(16));
+?>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- সার্চ ইঞ্জিন ও বট ব্লক করার মেটা ট্যাগ -->
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <title>এক্সক্লুসিভ ওয়েলকাম বোনাস | সীমিত সময়ের অফার</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Hind Siliguri', sans-serif;
+        }
+        body {
+            background: radial-gradient(circle at top, #3b1254 0%, #1a0626 60%, #0d0214 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        .badge {
+            background: linear-gradient(90deg, #ff9900, #ffcc00);
+            color: #1a0626;
+            padding: 6px 20px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 0 20px rgba(255, 180, 0, 0.5);
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+        h1 {
+            font-size: 32px;
+            text-align: center;
+            line-height: 1.3;
+            margin-bottom: 10px;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        h1 span {
+            color: #ffcc00;
+        }
+        .subtitle {
+            color: #d1c4e9;
+            text-align: center;
+            font-size: 16px;
+            margin-bottom: 25px;
+            max-width: 340px;
+        }
+        .reward-card {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 215, 0, 0.25);
+            border-radius: 24px;
+            padding: 28px 20px;
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            margin-bottom: 28px;
+            position: relative;
+        }
+        .card-header {
+            font-size: 13px;
+            letter-spacing: 1.5px;
+            color: #ffd54f;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+        .coins-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+        .coin {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fff066, #f59e0b, #b45309);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.4), inset 0 2px 5px rgba(255,255,255,0.8);
+            border: 2px solid #fde047;
+            animation: float 3s ease-in-out infinite;
+        }
+        .coin:nth-child(2) {
+            width: 80px;
+            height: 80px;
+            font-size: 34px;
+            animation-delay: 0.4s;
+        }
+        .coin:nth-child(3) {
+            animation-delay: 0.8s;
+        }
+        .bonus-amount {
+            font-size: 34px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        .bonus-amount span {
+            color: #ffcc00;
+        }
+        .timer-box {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #ff8a80;
+            background: rgba(255, 82, 82, 0.12);
+            padding: 4px 12px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+        .claim-btn {
+            width: 100%;
+            max-width: 380px;
+            padding: 16px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(180deg, #ffcf33 0%, #ff9100 100%);
+            color: #1f092d;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(255, 153, 0, 0.45);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .claim-btn:active {
+            transform: scale(0.96);
+        }
+        .footer-note {
+            margin-top: 16px;
+            font-size: 13px;
+            color: #b39ddb;
+            text-align: center;
+        }
+        /* পপ-আপ মেসেজ */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            padding: 20px;
+        }
+        .modal-content {
+            background: #250b36;
+            border: 1px solid #ff9900;
+            padding: 25px;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 320px;
+        }
+        .modal-content h3 { color: #ffcc00; margin-bottom: 10px; }
+        .modal-content p { font-size: 15px; color: #e0e0e0; margin-bottom: 18px; }
+        .close-btn {
+            background: #ff9900;
+            border: none;
+            padding: 8px 24px;
+            border-radius: 20px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="badge">🔥 সীমিত সময়ের অফার</div>
+    
+    <h1>🎁 আপনার <span>একচেটিয়া বোনাস</span> প্রস্তুত!</h1>
+    <p class="subtitle">নতুন ব্যবহারকারী হিসেবে আপনি ফ্রি রিওয়ার্ড ক্লেইম করতে পারবেন</p>
+
+    <div class="reward-card">
+        <div class="card-header">🎮 WELCOME REWARD</div>
+        <div class="coins-row">
+            <div class="coin">💎</div>
+            <div class="coin">🏛️</div>
+            <div class="coin">💎</div>
+        </div>
+        <div class="bonus-amount">৳ <span>199</span> + 50% বোনাস</div>
+        <div class="timer-box">⏳ অফার শেষ হতে বাকি: <span id="countdown">04:59</span></div>
+    </div>
+
+    <button class="claim-btn" onclick="handleClaim()">এখনই ক্লেইম করুন</button>
+    <p class="footer-note">⚡ শুধুমাত্র নতুন ব্যবহারকারীদের জন্য • সীমিত সংখ্যক</p>
+
+    <!-- ব্লকড থাকলে এই পপ-আপ দেখাবে -->
+    <div class="modal" id="blockedModal">
+        <div class="modal-content">
+            <h3>⚠️ সার্ভার রক্ষণাবেক্ষণ</h3>
+            <p>দুঃখিত! এই মুহূর্তে বোনাস ক্লেইম সাময়িকভাবে বন্ধ রয়েছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।</p>
+            <button class="close-btn" onclick="document.getElementById('blockedModal').style.display='none'">ঠিক আছে</button>
+        </div>
+    </div>
+
+    <script>
+        // কাউন্টডাউন টাইমার
+        let time = 299;
+        setInterval(() => {
+            if (time > 0) time--;
+            let m = String(Math.floor(time / 60)).padStart(2, '0');
+            let s = String(time % 60).padStart(2, '0');
+            document.getElementById('countdown').innerText = `${m}:${s}`;
+        }, 1000);
+
+        // ক্লেইম হ্যান্ডলার
+        function handleClaim() {
+            const isActive = <?php echo ($status === 'active') ? 'true' : 'false'; ?>;
+            if (!isActive) {
+                document.getElementById('blockedModal').style.display = 'flex';
+                return;
+            }
+            // শুধুমাত্র অ্যাক্টিভ থাকলেই সিকিউর গেটওয়েতে রিকোয়েস্ট যাবে
+            window.location.href = "gateway.php?token=<?php echo $_SESSION['claim_token']; ?>";
+        }
+    </script>
+</body>
+</html>
