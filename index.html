@@ -1,247 +1,221 @@
-<?php
-session_start();
-require_once 'config.php';
-$status = getSystemStatus();
-// বট প্রতিরোধের জন্য সিকিউরিটি টোকেন তৈরি
-$_SESSION['claim_token'] = bin2hex(random_bytes(16));
-?>
 <!DOCTYPE html>
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- সার্চ ইঞ্জিন ও বট ব্লক করার মেটা ট্যাগ -->
-    <meta name="robots" content="noindex, nofollow, noarchive">
-    <title>এক্সক্লুসিভ ওয়েলকাম বোনাস | সীমিত সময়ের অফার</title>
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+    <title>আপনার একচেটিয়া বোনাস প্রস্তুত! | Welcome Reward</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for authentic Bengali & clean numeric rendering -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
+    
     <style>
-        * {
+        /* Base typography and background gradient */
+        body {
+            font-family: 'Noto Sans Bengali', 'Hind Siliguri', sans-serif;
+            background: linear-gradient(180deg, #1b0a33 0%, #260d42 48%, #3c1350 85%, #461558 100%);
+            min-height: 100vh;
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
-            font-family: 'Hind Siliguri', sans-serif;
-        }
-        body {
-            background: radial-gradient(circle at top, #3b1254 0%, #1a0626 60%, #0d0214 100%);
             color: #ffffff;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
             overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
         }
-        .badge {
-            background: linear-gradient(90deg, #ff9900, #ffcc00);
-            color: #1a0626;
-            padding: 6px 20px;
-            border-radius: 50px;
-            font-weight: 700;
-            font-size: 14px;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            box-shadow: 0 0 20px rgba(255, 180, 0, 0.5);
-            margin-bottom: 20px;
-            animation: pulse 2s infinite;
+
+        /* Subtle radial ambient glow behind content */
+        .ambient-glow {
+            background: radial-gradient(circle at 50% 35%, rgba(255, 200, 0, 0.12) 0%, rgba(138, 43, 226, 0.08) 45%, transparent 75%);
         }
-        h1 {
-            font-size: 32px;
-            text-align: center;
-            line-height: 1.3;
-            margin-bottom: 10px;
-            text-shadow: 0 4px 15px rgba(0,0,0,0.5);
+
+        /* Top pill badge gradient & glow */
+        .top-badge {
+            background: linear-gradient(90deg, #ffde00 0%, #ff9900 100%);
+            box-shadow: 0 4px 20px rgba(255, 170, 0, 0.45);
         }
-        h1 span {
-            color: #ffcc00;
+
+        /* Golden gradient text with subtle luminous glow */
+        .gold-text-glow {
+            background: linear-gradient(180deg, #fff066 0%, #ffc800 55%, #ff9d00 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 14px rgba(255, 204, 0, 0.45));
         }
-        .subtitle {
-            color: #d1c4e9;
-            text-align: center;
-            font-size: 16px;
-            margin-bottom: 25px;
-            max-width: 340px;
-        }
+
+        /* Glassmorphic reward card */
         .reward-card {
-            background: rgba(255, 255, 255, 0.06);
+            background: rgba(58, 28, 92, 0.55);
             backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 215, 0, 0.25);
-            border-radius: 24px;
-            padding: 28px 20px;
-            width: 100%;
-            max-width: 380px;
-            text-align: center;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
-            margin-bottom: 28px;
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            box-shadow: 0 18px 40px rgba(13, 4, 26, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        /* Glossy 3D Golden Medallion */
+        .gold-coin {
+            background: radial-gradient(circle at 32% 28%, #fff380 0%, #f5c731 45%, #d69815 88%, #b87b08 100%);
+            box-shadow: 
+                0 8px 24px rgba(255, 196, 0, 0.35),
+                inset 0 2px 5px rgba(255, 255, 255, 0.75),
+                inset 0 -4px 8px rgba(153, 94, 0, 0.65);
             position: relative;
         }
-        .card-header {
-            font-size: 13px;
-            letter-spacing: 1.5px;
-            color: #ffd54f;
-            font-weight: 700;
-            margin-bottom: 20px;
-            text-transform: uppercase;
-        }
-        .coins-row {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 15px;
-            margin-bottom: 22px;
-        }
-        .coin {
-            width: 68px;
-            height: 68px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 30% 30%, #fff066, #f59e0b, #b45309);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 28px;
-            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.4), inset 0 2px 5px rgba(255,255,255,0.8);
-            border: 2px solid #fde047;
-            animation: float 3s ease-in-out infinite;
-        }
-        .coin:nth-child(2) {
-            width: 80px;
-            height: 80px;
-            font-size: 34px;
-            animation-delay: 0.4s;
-        }
-        .coin:nth-child(3) {
-            animation-delay: 0.8s;
-        }
-        .bonus-amount {
-            font-size: 34px;
-            font-weight: 700;
-            color: #ffffff;
-        }
-        .bonus-amount span {
-            color: #ffcc00;
-        }
-        .timer-box {
-            margin-top: 12px;
-            font-size: 13px;
-            color: #ff8a80;
-            background: rgba(255, 82, 82, 0.12);
-            padding: 4px 12px;
-            border-radius: 8px;
-            display: inline-block;
-        }
-        .claim-btn {
-            width: 100%;
-            max-width: 380px;
-            padding: 16px;
-            border: none;
-            border-radius: 50px;
-            background: linear-gradient(180deg, #ffcf33 0%, #ff9100 100%);
-            color: #1f092d;
-            font-size: 20px;
-            font-weight: 700;
-            cursor: pointer;
-            box-shadow: 0 10px 25px rgba(255, 153, 0, 0.45);
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-        .claim-btn:active {
-            transform: scale(0.96);
-        }
-        .footer-note {
-            margin-top: 16px;
-            font-size: 13px;
-            color: #b39ddb;
-            text-align: center;
-        }
-        /* পপ-আপ মেসেজ */
-        .modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.8);
-            align-items: center;
-            justify-content: center;
-            z-index: 999;
-            padding: 20px;
-        }
-        .modal-content {
-            background: #250b36;
-            border: 1px solid #ff9900;
-            padding: 25px;
-            border-radius: 16px;
-            text-align: center;
-            max-width: 320px;
-        }
-        .modal-content h3 { color: #ffcc00; margin-bottom: 10px; }
-        .modal-content p { font-size: 15px; color: #e0e0e0; margin-bottom: 18px; }
-        .close-btn {
-            background: #ff9900;
-            border: none;
-            padding: 8px 24px;
-            border-radius: 20px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-        }
-        @keyframes float {
+
+        /* Subtle floating animations for medallions */
+        @keyframes floatSlow {
             0%, 100% { transform: translateY(0px); }
             50% { transform: translateY(-6px); }
         }
+
+        @keyframes floatDelayed {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .coin-float-side {
+            animation: floatSlow 3.4s ease-in-out infinite;
+        }
+
+        .coin-float-center {
+            animation: floatDelayed 3.8s ease-in-out 0.4s infinite;
+        }
+
+        /* Primary CTA Button styling & pulse glow */
+        .claim-btn {
+            background: linear-gradient(90deg, #ffe600 0%, #ff9d00 100%);
+            box-shadow: 0 8px 28px rgba(255, 174, 0, 0.5), inset 0 2px 3px rgba(255, 255, 255, 0.65);
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+        }
+
+        .claim-btn:hover {
+            transform: translateY(-2px) scale(1.015);
+            box-shadow: 0 12px 34px rgba(255, 185, 0, 0.7), inset 0 2px 4px rgba(255, 255, 255, 0.8);
+        }
+
+        .claim-btn:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        /* Numeric font alignment */
+        .font-num {
+            font-family: 'Poppins', 'Noto Sans Bengali', sans-serif;
+        }
     </style>
 </head>
-<body>
+<body class="flex flex-col items-center justify-start sm:justify-center min-h-screen px-4 py-8 sm:py-12 relative">
 
-    <div class="badge">🔥 সীমিত সময়ের অফার</div>
-    
-    <h1>🎁 আপনার <span>একচেটিয়া বোনাস</span> প্রস্তুত!</h1>
-    <p class="subtitle">নতুন ব্যবহারকারী হিসেবে আপনি ফ্রি রিওয়ার্ড ক্লেইম করতে পারবেন</p>
+    <!-- Ambient background glow -->
+    <div class="ambient-glow fixed inset-0 pointer-events-none"></div>
 
-    <div class="reward-card">
-        <div class="card-header">🎮 WELCOME REWARD</div>
-        <div class="coins-row">
-            <div class="coin">💎</div>
-            <div class="coin">🏛️</div>
-            <div class="coin">💎</div>
+    <!-- Main Mobile-Centered Container -->
+    <main class="w-full max-w-[400px] flex flex-col items-center text-center relative z-10 my-auto">
+
+        <!-- 1. Top Badge -->
+        <div class="top-badge inline-flex items-center gap-1.5 px-5 py-1.5 rounded-full mb-7 select-none">
+            <span class="text-sm leading-none" aria-hidden="true">🔥</span>
+            <span class="text-[#231200] font-bold text-[13px] sm:text-sm tracking-wide">
+                সীমিত সময়ের অফার
+            </span>
         </div>
-        <div class="bonus-amount">৳ <span>199</span> + 50% বোনাস</div>
-        <div class="timer-box">⏳ অফার শেষ হতে বাকি: <span id="countdown">04:59</span></div>
-    </div>
 
-    <button class="claim-btn" onclick="handleClaim()">এখনই ক্লেইম করুন</button>
-    <p class="footer-note">⚡ শুধুমাত্র নতুন ব্যবহারকারীদের জন্য • সীমিত সংখ্যক</p>
+        <!-- 2. Hero Heading -->
+        <h1 class="text-[28px] sm:text-[32px] font-extrabold leading-[1.32] tracking-tight mb-3.5">
+            <span class="inline-flex items-center justify-center gap-1.5 flex-wrap">
+                <span class="text-[26px] sm:text-[30px] drop-shadow-md" aria-hidden="true">🎁</span>
+                <span class="text-white">আপনার</span>
+                <span class="gold-text-glow">একচেটিয়া বোনাস</span>
+            </span>
+            <span class="block text-white mt-0.5">প্রস্তুত!</span>
+        </h1>
 
-    <!-- ব্লকড থাকলে এই পপ-আপ দেখাবে -->
-    <div class="modal" id="blockedModal">
-        <div class="modal-content">
-            <h3>⚠️ সার্ভার রক্ষণাবেক্ষণ</h3>
-            <p>দুঃখিত! এই মুহূর্তে বোনাস ক্লেইম সাময়িকভাবে বন্ধ রয়েছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।</p>
-            <button class="close-btn" onclick="document.getElementById('blockedModal').style.display='none'">ঠিক আছে</button>
+        <!-- 3. Subtitle -->
+        <p class="text-[#d3c7e3] text-[14px] sm:text-[15px] font-medium leading-[1.6] mb-7 max-w-[310px]">
+            নতুন ব্যবহারকারী হিসেবে আপনি<br>
+            ফ্রি রিওয়ার্ড ক্লেইম করতে পারবেন
+        </p>
+
+        <!-- 4. Center Glassmorphic Reward Card -->
+        <section class="reward-card w-full rounded-[22px] px-5 py-6 sm:py-7 mb-8" aria-label="Welcome Reward Details">
+            
+            <!-- Card Header -->
+            <div class="inline-flex items-center justify-center gap-2 mb-5">
+                <!-- Gamepad SVG Icon -->
+                <svg class="w-5 h-5 text-[#9ca3af]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M17.5 7H6.5C3.46 7 1 9.46 1 12.5C1 15.54 3.46 18 6.5 18C8.16 18 9.65 17.26 10.66 16.08L11.2 15.45H12.8L13.34 16.08C14.35 17.26 15.84 18 17.5 18C20.54 18 23 15.54 23 12.5C23 9.46 20.54 7 17.5 7ZM8 13.5H6.5V15H5.5V13.5H4V12.5H5.5V11H6.5V12.5H8V13.5ZM16.5 14C15.95 14 15.5 13.55 15.5 13C15.5 12.45 15.95 12 16.5 12C17.05 12 17.5 12.45 17.5 13C17.5 13.55 17.05 14 16.5 14ZM18.5 12C17.95 12 17.5 11.55 17.5 11C17.5 10.45 17.95 10 18.5 10C19.05 10 19.5 10.45 19.5 11C19.5 11.55 19.05 12 18.5 12Z"/>
+                </svg>
+                <span class="text-[#ffcf24] font-num font-bold text-[13px] tracking-[0.08em] uppercase">
+                    WELCOME REWARD
+                </span>
+            </div>
+
+            <!-- Three Golden Circular Coins -->
+            <div class="flex items-center justify-center gap-3.5 sm:gap-4 my-2">
+                
+                <!-- Left Medallion (Diamond) -->
+                <div class="gold-coin coin-float-side w-[68px] h-[68px] sm:w-[74px] sm:h-[74px] rounded-full flex items-center justify-center">
+                    <span class="text-[28px] sm:text-[31px] drop-shadow-sm select-none" aria-hidden="true">💎</span>
+                </div>
+
+                <!-- Center Larger Medallion (Embossed Bank/Temple Icon) -->
+                <div class="gold-coin coin-float-center w-[78px] h-[78px] sm:w-[86px] sm:h-[86px] rounded-full flex items-center justify-center">
+                    <!-- Embossed Inner Ring + Classical Bank/Temple SVG -->
+                    <div class="w-[54px] h-[54px] sm:w-[60px] sm:h-[60px] rounded-full border-2 border-[#f7b718] bg-[#f7c325]/40 flex items-center justify-center shadow-inner">
+                        <svg class="w-8 h-8 sm:w-9 sm:h-9 text-[#fff5b8] drop-shadow-[0_1px_2px_rgba(145,85,0,0.85)]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12 2L2 7V9H22V7L12 2ZM5 11V17H7V11H5ZM11 11V17H13V11H11ZM17 11V17H19V11H17ZM2 19V21H22V19H2Z"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Right Medallion (Diamond) -->
+                <div class="gold-coin coin-float-side w-[68px] h-[68px] sm:w-[74px] sm:h-[74px] rounded-full flex items-center justify-center">
+                    <span class="text-[28px] sm:text-[31px] drop-shadow-sm select-none" aria-hidden="true">💎</span>
+                </div>
+
+            </div>
+
+            <!-- Reward Amount Text -->
+            <div class="mt-6 text-[24px] sm:text-[27px] font-extrabold tracking-tight leading-tight">
+                <span class="text-white">৳ </span>
+                <span class="text-[#ffd217] font-num drop-shadow-[0_2px_10px_rgba(255,208,0,0.35)]">199</span>
+                <span class="text-white"> + </span>
+                <span class="text-white font-num">50%</span>
+                <span class="text-white"> বোনাস</span>
+            </div>
+
+        </section>
+
+        <!-- 5. Primary CTA Button (Redirects directly to https://win88bdt.com/) -->
+        <a 
+            href="https://win88bdt.com/" 
+            id="claimButton"
+            class="claim-btn w-full py-4 px-6 rounded-full flex items-center justify-center text-[#1f1000] font-extrabold text-[17px] sm:text-[18px] tracking-wide cursor-pointer no-underline select-none"
+        >
+            এখনই ক্লেইম করুন
+        </a>
+
+        <!-- 6. Footer Note -->
+        <div class="mt-4 inline-flex items-center justify-center gap-1.5 text-[11.5px] sm:text-[12px] text-[#b4a4c7] font-medium">
+            <span class="text-[#ffca28] text-xs" aria-hidden="true">⚡</span>
+            <span>শুধুমাত্র নতুন ব্যবহারকারীদের জন্য • সীমিত সংখ্যক</span>
         </div>
-    </div>
 
+    </main>
+
+    <!-- Fallback JS handler ensuring reliable navigation across all mobile/webview environments -->
     <script>
-        // কাউন্টডাউন টাইমার
-        let time = 299;
-        setInterval(() => {
-            if (time > 0) time--;
-            let m = String(Math.floor(time / 60)).padStart(2, '0');
-            let s = String(time % 60).padStart(2, '0');
-            document.getElementById('countdown').innerText = `${m}:${s}`;
-        }, 1000);
+        document.addEventListener('DOMContentLoaded', () => {
+            const claimBtn = document.getElementById('claimButton');
+            const targetUrl = 'https://win88bdt.com/';
 
-        // ক্লেইম হ্যান্ডলার
-        function handleClaim() {
-            const isActive = <?php echo ($status === 'active') ? 'true' : 'false'; ?>;
-            if (!isActive) {
-                document.getElementById('blockedModal').style.display = 'flex';
-                return;
+            if (claimBtn) {
+                claimBtn.addEventListener('click', (e) => {
+                    // Allow natural anchor navigation while also reinforcing via window.location
+                    e.preventDefault();
+                    window.location.href = targetUrl;
+                });
             }
-            // শুধুমাত্র অ্যাক্টিভ থাকলেই সিকিউর গেটওয়েতে রিকোয়েস্ট যাবে
-            window.location.href = "https://win88bdt.com/";
-        }
+        });
     </script>
 </body>
 </html>
